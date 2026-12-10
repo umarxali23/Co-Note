@@ -51,7 +51,45 @@ app.use('/api', (req, res, next) => {
   }
 })
 
-app.get('/api/courses', async (req, res) => res.json((await db.query(q.courses)).rows))
+app.get('/api/courses', async (req, res) => res.json((await db.query(q.courses, [req.user.id])).rows))
+
+app.post('/api/courses', async (req, res) => {
+  const { code, title, about = '' } = req.body ?? {}
+  if (!text(code, title) || typeof about !== 'string') return fail(res, 400, 'Enter a course code and title')
+  try {
+    res.json((await db.query(q.addCourse, [req.user.id, code.trim().toUpperCase(), title.trim(), about.trim()])).rows[0])
+  } catch (e) {
+    if (e.code !== '23505') throw e
+    fail(res, 409, 'That course code already exists')
+  }
+})
+
+app.post('/api/courses/:id', async (req, res) => {
+  const { title, about = '' } = req.body ?? {}
+  if (!text(title) || typeof about !== 'string') return fail(res, 400, 'Enter a title')
+  const { rowCount } = await db.query(q.editCourse, [req.user.id, Number(req.params.id) || 0, title.trim(), about.trim()])
+  rowCount ? res.json({}) : fail(res, 403, 'Only the owner can do that')
+})
+
+app.post('/api/courses/:id/membership', async (req, res) => {
+  await db.query(req.body?.join ? q.join : q.leave, [req.user.id, Number(req.params.id) || 0])
+  res.json({})
+})
+
+app.delete('/api/notes/:id', async (req, res) => {
+  const { rowCount } = await db.query(q.dropNote, [req.user.id, Number(req.params.id) || 0])
+  rowCount ? res.json({}) : fail(res, 403, 'You cannot delete this note')
+})
+
+app.get('/api/notes/:id/comments', async (req, res) =>
+  res.json((await db.query(q.comments, [Number(req.params.id) || 0])).rows))
+
+app.post('/api/notes/:id/comments', async (req, res) => {
+  const { body, parent } = req.body ?? {}
+  if (!text(body)) return fail(res, 400, 'Write a comment first')
+  const { rowCount } = await db.query(q.addComment, [req.user.id, Number(req.params.id) || 0, Number(parent) || null, body.trim()])
+  rowCount ? res.json({}) : fail(res, 400, 'Invalid reply')
+})
 
 app.get('/api/notes', async (req, res) =>
   res.json((await db.query(q.feed(req.query.sort), [req.user.id, Number(req.query.course) || null])).rows))

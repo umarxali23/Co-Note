@@ -25,6 +25,21 @@ CREATE TABLE IF NOT EXISTS votes (
   value INT NOT NULL CHECK (value IN (-1,1)),
   PRIMARY KEY (user_id, note_id)
 );
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS owner_id INT REFERENCES users ON DELETE SET NULL;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS about TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS members (
+  user_id INT REFERENCES users ON DELETE CASCADE,
+  course_id INT REFERENCES courses ON DELETE CASCADE,
+  PRIMARY KEY (user_id, course_id)
+);
+CREATE TABLE IF NOT EXISTS comments (
+  id SERIAL PRIMARY KEY,
+  note_id INT NOT NULL REFERENCES notes ON DELETE CASCADE,
+  user_id INT NOT NULL REFERENCES users ON DELETE CASCADE,
+  parent_id INT REFERENCES comments ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 INSERT INTO courses (code, title) VALUES
   ('CS-117','Introduction to ICT'),
   ('CS-123','Quantitative Reasoning'),

@@ -22,3 +22,8 @@ button.main,button.on{background:linear-gradient(135deg,#682536,#8a3248)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .error{color:#FD4857;margin:0}
 @media(max-width:640px){.layout{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap}}
+.content{flex:1;min-width:0}
+.thread{border-left:2px solid #3C1E65;padding-left:12px;margin-top:10px}
+.thread p{margin:4px 0}
+.comments form{padding:8px 0;background:none}
+.link{background:none;padding:0;color:#9DB4FF}

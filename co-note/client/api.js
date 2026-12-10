@@ -1,6 +1,6 @@
-export async function api(path, body) {
+export async function api(path, body, method = body ? 'POST' : 'GET') {
   const res = await fetch('/api' + path, {
-    method: body ? 'POST' : 'GET',
+    method,
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.token },
     body: body && JSON.stringify(body),
   })
