@@ -35,3 +35,23 @@ aside input{padding:7px}
 .entry p{white-space:pre-wrap;overflow-wrap:anywhere}
 .entry img{display:block;max-width:100%;border-radius:8px;margin:8px 0}
 header{flex-wrap:wrap;gap:8px}
+.page .layout{max-width:1100px}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:14px;max-width:1068px;margin:20px auto 0;padding:20px;border-radius:12px;background:linear-gradient(135deg,#682536,#3C1E65)}
+.banner h2,.banner p{margin:0}
+.banner .muted{color:#fff}
+.icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#23163B;font-size:22px;font-weight:600}
+.about{width:230px;flex:none;align-self:flex-start;overflow-wrap:anywhere}
+.narrow{width:min(520px,92%);margin:40px auto}
+.card.narrow{display:flex;flex-direction:column;gap:10px}
+.choices{display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow:auto}
+.choices button{flex:none;text-align:left;padding:12px}
+button:disabled{opacity:.5;cursor:default}
+.logo{background:none;padding:0;font-size:15px;font-weight:600}
+.search{position:relative;flex:1;max-width:380px;min-width:180px}
+.search form{padding:0;background:none}
+.results{position:absolute;top:44px;left:0;right:0;z-index:2;display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto;padding:10px;background:#23163B;border:1px solid #3C1E65;border-radius:10px}
+.result{display:flex;align-items:center;gap:8px}
+.result .plain{flex:1;display:flex;flex-direction:column}
+.plain{background:none;padding:0;text-align:left;font:inherit}
+button.tag{font-weight:400}
+@media(max-width:800px){.layout{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.about{width:auto;align-self:stretch;order:-1}.banner{margin:12px 16px 0}}

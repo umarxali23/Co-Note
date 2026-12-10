@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Comments from './Comments.jsx'
 import SaveTo from './SaveTo.jsx'
+import { go, coursePath } from './router.js'
 
 export default function Note({ note, onVote, onDelete, onReply }) {
   const [open, setOpen] = useState(false)
@@ -12,8 +13,8 @@ export default function Note({ note, onVote, onDelete, onReply }) {
     <article className="card note">
       <div className="vote">{arrow(1, '▲', 'up')}<b>{note.score}</b>{arrow(-1, '▼', 'down')}</div>
       <div className="content">
-        <span className="tag">{note.course}</span><span className="tag">{note.type}</span>
-        <h3>{note.title}</h3>
+        <button className="tag" onClick={() => go(coursePath(note.course))}>c/{note.course}</button><span className="tag">{note.type}</span>
+        <h3><button className="plain" onClick={() => go('/note/' + note.id)}>{note.title}</button></h3>
         <div className="muted">{note.author} · {note.topic} · {new Date(note.created_at).toLocaleDateString()}</div>
         <p>{note.body}</p>
         <div className="row">
