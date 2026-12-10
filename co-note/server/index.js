@@ -5,6 +5,8 @@ import jwt from 'jsonwebtoken'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import * as q from './queries.js'
+import space from './space.js'
+import { text, fail } from './http.js'
 
 const { DATABASE_URL, JWT_SECRET, PORT = 3000 } = process.env
 if (!DATABASE_URL || !JWT_SECRET) throw new Error('Set DATABASE_URL and JWT_SECRET')
@@ -14,11 +16,9 @@ db.on('error', (e) => console.error(e.message))
 await db.query(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
 
 const app = express()
-app.use(express.json())
+app.use(express.json({ limit: '2mb' }))
 app.use(express.static('public'))
 
-const text = (...v) => v.every((x) => typeof x === 'string' && x.trim())
-const fail = (res, code, error) => res.status(code).json({ error })
 const session = (res, { id, name }) => res.json({ name, token: jwt.sign({ id }, JWT_SECRET, { expiresIn: '7d' }) })
 
 app.post('/api/register', async (req, res) => {
@@ -107,6 +107,7 @@ app.post('/api/notes/:id/vote', async (req, res) => {
   res.json({})
 })
 
+app.use('/api', space(db))
 app.use('/api', (req, res) => fail(res, 404, 'Not found'))
 app.use((req, res) => res.sendFile(resolve('public/index.html')))
 app.use((e, req, res, next) => {

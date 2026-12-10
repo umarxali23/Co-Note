@@ -5,7 +5,9 @@ import Note from './Note.jsx'
 import Workspace from './Workspace.jsx'
 import NewCourse from './NewCourse.jsx'
 
-export default function Feed() {
+export default function Feed({ focus, onClear }) {
+  const [search, setSearch] = useState('')
+  const [type, setType] = useState('')
   const [courses, setCourses] = useState([])
   const [notes, setNotes] = useState([])
   const [course, setCourse] = useState('')
@@ -21,6 +23,8 @@ export default function Feed() {
   const vote = (note, v) => api(`/notes/${note.id}/vote`, { value: note.mine === v ? 0 : v }).then(load, show)
   const remove = (note) => confirm('Delete this note?') && api(`/notes/${note.id}`, undefined, 'DELETE').then(load, show)
   const current = courses.find((c) => c.id === course)
+  const shown = notes.filter((n) => focus ? n.id === focus
+    : (!type || n.type === type) && `${n.title} ${n.topic} ${n.body}`.toLowerCase().includes(search.toLowerCase()))
   const pick = (id, label) => (
     <button key={id} className={course === id ? 'on' : ''} onClick={() => setCourse(id)}>{label}</button>
   )
@@ -40,10 +44,20 @@ export default function Feed() {
           ))}
           <button className="main" onClick={() => setWriting(!writing)}>{writing ? 'Cancel' : '+ New note'}</button>
         </div>
+        {focus && <div><button onClick={onClear}>← Back to all notes</button></div>}
+        {!focus && (
+          <div className="row filters">
+            <input type="search" placeholder="Search notes" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <select value={type} onChange={(e) => setType(e.target.value)}>
+              <option value="">All types</option>
+              {['Summary', 'Explanation', 'Revision', 'Question'].map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </div>
+        )}
         {error && <p className="error">{error}</p>}
         {writing && <NewNote courses={courses} selected={course} onDone={() => { setWriting(false); load() }} />}
-        {notes.map((n) => <Note key={n.id} note={n} onVote={vote} onDelete={remove} onReply={load} />)}
-        {!notes.length && <p className="muted">No notes yet.</p>}
+        {shown.map((n) => <Note key={n.id} note={n} onVote={vote} onDelete={remove} onReply={load} />)}
+        {!shown.length && <p className="muted">No notes found.</p>}
       </main>
     </div>
   )

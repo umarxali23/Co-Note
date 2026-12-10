@@ -2,6 +2,7 @@
   "name": "co-note",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=22" },
   "scripts": {
     "build": "esbuild client/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=public/app.js",
     "start": "node server/index.js",

@@ -27,3 +27,11 @@ button.main,button.on{background:linear-gradient(135deg,#682536,#8a3248)}
 .thread p{margin:4px 0}
 .comments form{padding:8px 0;background:none}
 .link{background:none;padding:0;color:#9DB4FF}
+.filters input{flex:1;width:auto}
+.filters select{width:auto}
+.thread-list{display:flex;flex-direction:column;gap:4px;padding-left:12px}
+aside form{padding:0;background:none;gap:4px}
+aside input{padding:7px}
+.entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry img{display:block;max-width:100%;border-radius:8px;margin:8px 0}
+header{flex-wrap:wrap;gap:8px}

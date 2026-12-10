@@ -13,6 +13,12 @@ export async function api(path, body, method = body ? 'POST' : 'GET') {
   return data
 }
 
+export const readImage = (file) => new Promise((done) => {
+  const reader = new FileReader()
+  reader.onload = () => done(reader.result)
+  reader.readAsDataURL(file)
+})
+
 export const fields = (e) => {
   e.preventDefault()
   return Object.fromEntries(new FormData(e.target))

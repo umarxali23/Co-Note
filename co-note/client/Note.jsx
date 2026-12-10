@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import Comments from './Comments.jsx'
+import SaveTo from './SaveTo.jsx'
 
 export default function Note({ note, onVote, onDelete, onReply }) {
   const [open, setOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
   const arrow = (v, symbol, name) => (
     <button aria-label={name + 'vote'} className={note.mine === v ? name : ''} onClick={() => onVote(note, v)}>{symbol}</button>
   )
@@ -16,8 +18,10 @@ export default function Note({ note, onVote, onDelete, onReply }) {
         <p>{note.body}</p>
         <div className="row">
           <button onClick={() => setOpen(!open)}>Comments ({note.replies})</button>
+          <button onClick={() => setSaving(!saving)}>Save to…</button>
           {note.removable && <button onClick={() => onDelete(note)}>Delete</button>}
         </div>
+        {saving && <SaveTo note={note.id} />}
         {open && <Comments note={note.id} onReply={onReply} />}
       </div>
     </article>
