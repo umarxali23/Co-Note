@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#110B21,#1d1033) fixed;color:#fff;font:14px Inter,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:#23163B}
+.layout{display:flex;gap:20px;max-width:960px;margin:20px auto;padding:0 16px}
+aside{display:flex;flex-direction:column;gap:6px;width:170px;flex:none;font-size:13px}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card,form{background:#23163B;border-radius:12px;padding:16px}
+form{display:flex;flex-direction:column;gap:10px}
+.auth{width:min(340px,90%);margin:12vh auto}
+input,select,textarea{width:100%;padding:10px;border:1px solid #3C1E65;border-radius:8px;background:#110B21;color:#fff;font:inherit}
+button{padding:8px 14px;border:0;border-radius:8px;background:#3C1E65;color:#fff;font:500 13px Inter,sans-serif;cursor:pointer}
+button.main,button.on{background:linear-gradient(135deg,#682536,#8a3248)}
+.note{display:flex;gap:14px}
+.vote{display:flex;flex-direction:column;align-items:center;gap:4px}
+.vote button{background:none;color:#BBB2D1;font-size:16px;padding:2px 6px}
+.vote .up{color:#9DB4FF}
+.vote .down{color:#FD4857}
+.muted{color:#BBB2D1;font-size:12px}
+.tag{background:#3C1E65;border-radius:20px;padding:2px 10px;margin-right:6px;font-size:12px}
+.note h3{margin:8px 0}
+.note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.error{color:#FD4857;margin:0}
+@media(max-width:640px){.layout{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap}}

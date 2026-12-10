@@ -1,0 +1,16 @@
+export default function Note({ note, onVote }) {
+  const arrow = (v, symbol, name) => (
+    <button aria-label={name + 'vote'} className={note.mine === v ? name : ''} onClick={() => onVote(note, v)}>{symbol}</button>
+  )
+  return (
+    <article className="card note">
+      <div className="vote">{arrow(1, '▲', 'up')}<b>{note.score}</b>{arrow(-1, '▼', 'down')}</div>
+      <div>
+        <span className="tag">{note.course}</span><span className="tag">{note.type}</span>
+        <h3>{note.title}</h3>
+        <div className="muted">{note.author} · {note.topic} · {new Date(note.created_at).toLocaleDateString()}</div>
+        <p>{note.body}</p>
+      </div>
+    </article>
+  )
+}

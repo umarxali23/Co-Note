@@ -1,0 +1,19 @@
+{
+  "name": "co-note",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild client/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=public/app.js",
+    "start": "node server/index.js",
+    "dev": "npm run build && node --env-file=.env server/index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "esbuild": "^0.25.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
