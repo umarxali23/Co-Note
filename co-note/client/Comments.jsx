@@ -1,37 +1,53 @@
 import { useEffect, useState } from 'react'
 import { api, fields } from './api.js'
+import { Avatar, Votes, ago, score } from './ui.jsx'
 
-export default function Comments({ note, onReply }) {
+export default function Comments({ app, note }) {
   const [list, setList] = useState([])
   const [replyTo, setReplyTo] = useState()
-  const [error, setError] = useState('')
-  const show = (x) => setError(x.message)
-  const load = () => api(`/notes/${note}/comments`).then(setList, show)
+  const [sort, setSort] = useState('top')
+  const load = () => api(`/notes/${note}/comments`).then(setList, app.fail)
   useEffect(() => { load() }, [])
   const send = (parent) => (e) => {
     const data = fields(e), form = e.target
-    api(`/notes/${note}/comments`, { ...data, parent }).then(() => { form.reset(); setReplyTo(); setError(''); load(); onReply() }, show)
+    api(`/notes/${note}/comments`, { ...data, parent }).then(() => { form.reset(); setReplyTo(); load(); app.reload() }, app.fail)
   }
-  const box = (parent) => (
-    <form onSubmit={send(parent)}>
-      <input name="body" placeholder={parent ? 'Write a reply' : 'Add a comment'} required />
-      <div><button className="main">Send</button></div>
-    </form>
-  )
-  const thread = (parent) => list.filter((c) => c.parent_id === parent).map((c) => (
-    <div className="thread" key={c.id}>
-      <div className="muted">{c.author}</div>
-      <p>{c.body}</p>
-      <button className="link" onClick={() => setReplyTo(replyTo === c.id ? undefined : c.id)}>Reply</button>
-      {replyTo === c.id && box(c.id)}
-      {thread(c.id)}
-    </div>
-  ))
+  const vote = (c, value) => api(`/comments/${c.id}/vote`, { value }).then(load, app.fail)
+  const tree = (parent) => {
+    const found = list.filter((c) => c.parent_id === parent)
+    return sort === 'top' ? score(found) : found.reverse()
+  }
+  const comment = (c) => {
+    const replies = tree(c.id)
+    return (
+      <div className="comment" key={c.id}>
+        <div><Avatar small /></div>
+        <div className="cmain">
+          <div className="cmeta"><b>u/{c.author}</b><span>· {ago(c.created_at)}</span></div>
+          <p className="ctext">{c.body}</p>
+          <div className="cacts">
+            <div className="cvotes"><Votes item={c} onVote={vote} /></div>
+            <button className="mlink" onClick={() => setReplyTo(replyTo === c.id ? undefined : c.id)}>Reply</button>
+          </div>
+          {replyTo === c.id && (
+            <form className="reply" onSubmit={send(c.id)}>
+              <textarea name="body" placeholder={`Reply to u/${c.author}...`} required />
+              <div className="row"><button type="button" className="btn btn-ghost" onClick={() => setReplyTo()}>Cancel</button><button className="btn btn-maroon">Reply</button></div>
+            </form>
+          )}
+        </div>
+        {replies.length > 0 && <><div className="thread" /><div className="replies">{replies.map(comment)}</div></>}
+      </div>
+    )
+  }
   return (
-    <div className="comments">
-      {thread(null)}
-      {error && <p className="error">{error}</p>}
-      {box(null)}
-    </div>
+    <>
+      <form className="card cbox" onSubmit={send()}>
+        <textarea name="body" aria-label="Add a comment" placeholder="Add a comment..." required />
+        <div className="row"><button className="btn btn-maroon">Comment</button></div>
+      </form>
+      <div className="ch"><h2>Comments</h2><label className="sort">Sort:<select value={sort} onChange={(e) => setSort(e.target.value)}><option value="top">Top</option><option value="new">Newest</option></select></label></div>
+      <div>{tree(null).map(comment)}{!list.length && <p className="muted">No comments yet. Start the discussion.</p>}</div>
+    </>
   )
 }

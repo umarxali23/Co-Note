@@ -23,8 +23,8 @@ const session = (res, { id, name }) => res.json({ name, token: jwt.sign({ id }, 
 
 app.post('/api/register', async (req, res) => {
   const { name, email, password } = req.body ?? {}
-  if (!text(name, email, password) || !email.includes('@') || password.length < 6)
-    return fail(res, 400, 'Enter a name, a valid email and a password of 6+ characters')
+  if (!text(name, email, password) || !email.includes('@') || password.length < 8)
+    return fail(res, 400, 'Enter a name, a valid email and a password of 8+ characters')
   try {
     const { rows } = await db.query(q.addUser, [name.trim(), email.trim().toLowerCase(), await bcrypt.hash(password, 10)])
     session(res, rows[0])
@@ -82,7 +82,24 @@ app.delete('/api/notes/:id', async (req, res) => {
 })
 
 app.get('/api/notes/:id/comments', async (req, res) =>
-  res.json((await db.query(q.comments, [Number(req.params.id) || 0])).rows))
+  res.json((await db.query(q.comments, [req.user.id, Number(req.params.id) || 0])).rows))
+
+app.post('/api/comments/:id/vote', async (req, res) => {
+  const id = Number(req.params.id), { value } = req.body ?? {}
+  if (!id || ![-1, 0, 1].includes(value)) return fail(res, 400, 'Invalid vote')
+  await db.query(value ? q.setCommentVote : q.dropCommentVote, value ? [req.user.id, id, value] : [req.user.id, id])
+  res.json({})
+})
+
+app.get('/api/courses/:id/members', async (req, res) =>
+  res.json((await db.query(q.members, [req.user.id, Number(req.params.id) || 0])).rows))
+
+app.delete('/api/courses/:id/members/:user', async (req, res) => {
+  await db.query(q.removeMember, [req.user.id, Number(req.params.id) || 0, Number(req.params.user) || 0])
+  res.json({})
+})
+
+app.get('/api/notifications', async (req, res) => res.json((await db.query(q.notifications, [req.user.id])).rows))
 
 app.post('/api/notes/:id/comments', async (req, res) => {
   const { body, parent } = req.body ?? {}

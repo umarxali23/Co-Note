@@ -19,7 +19,9 @@ export default function space(db) {
   router.delete('/spaces/:id', (req, res) => run(req, res, q.dropSpace, id(req)))
   router.post('/spaces/:id/threads', named(q.addThread, id))
   router.delete('/threads/:id', (req, res) => run(req, res, q.dropThread, id(req)))
-  router.get('/threads/:id/entries', async (req, res) => res.json((await db.query(q.entries, [req.user.id, id(req)])).rows))
+  router.put('/spaces/:id', named(q.renameSpace, id))
+  router.put('/threads/:id', named(q.renameThread, id))
+  router.get('/spaces/:id/entries', async (req, res) => res.json((await db.query(q.entries, [req.user.id, id(req)])).rows))
 
   router.post('/threads/:id/entries', (req, res) => {
     const { body = '', image: data = null } = req.body ?? {}

@@ -65,3 +65,10 @@ CREATE TABLE IF NOT EXISTS entries (
   note_id INT REFERENCES notes ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT now();
+CREATE TABLE IF NOT EXISTS comment_votes (
+  user_id INT REFERENCES users ON DELETE CASCADE,
+  comment_id INT REFERENCES comments ON DELETE CASCADE,
+  value INT NOT NULL CHECK (value IN (-1,1)),
+  PRIMARY KEY (user_id, comment_id)
+);

@@ -1,13 +1,18 @@
 import { go, coursePath } from './router.js'
+import { Icon } from './ui.jsx'
 
-export default function Sidebar({ courses, current }) {
-  const link = (path, label, on) => <button key={path} className={on ? 'on' : ''} onClick={() => go(path)}>{label}</button>
+export default function Sidebar({ app, page, course }) {
+  const item = (icon, label, onClick, on) => <button className={on ? 'nav-item on' : 'nav-item'} onClick={onClick}><Icon name={icon} />{label}</button>
   return (
-    <aside>
-      {link('/', 'Home', !current)}
-      <div className="muted">Your courses</div>
-      {courses.filter((c) => c.joined).map((c) => link(coursePath(c.code), 'c/' + c.code, current?.id === c.id))}
-      {link('/new-course', '+ New course')}
-    </aside>
+    <nav className="side" aria-label="Main navigation">
+      {item('home', 'Home', () => go('/'), !page || page === 'note')}
+      {item('compass', 'Explore', () => app.open({ type: 'explore' }))}
+      {item('layers', 'My Space', () => go('/space'))}
+      <div className="rule" />
+      <div className="side-h"><span>My Courses</span><button className="icon-btn" aria-label="Find courses" onClick={() => app.open({ type: 'explore' })}><Icon name="plus" /></button></div>
+      <div className="side-list">
+        {app.joined.map((c) => <button key={c.id} className={course?.id === c.id ? 'course on' : 'course'} onClick={() => go(coursePath(c.code))}>{c.title}</button>)}
+      </div>
+    </nav>
   )
 }
