@@ -4,6 +4,7 @@ SELECT n.id, n.title, n.body, n.topic, n.type, n.created_at, u.name AS author, c
   COALESCE(MAX(v.value) FILTER (WHERE v.user_id=$1),0) AS mine,
   (SELECT COUNT(*) FROM comments m WHERE m.note_id=n.id)::int AS replies,
   COALESCE(n.user_id=$1 OR c.owner_id=$1, false) AS removable,
+  COALESCE(n.user_id=$1, false) AS own,
   EXISTS (SELECT 1 FROM entries e JOIN threads t ON t.id=e.thread_id JOIN spaces s ON s.id=t.space_id WHERE e.note_id=n.id AND s.user_id=$1) AS saved
 FROM notes n
 JOIN users u ON u.id=n.user_id
@@ -35,12 +36,16 @@ export const dropNote = 'DELETE FROM notes WHERE id=$2 AND (user_id=$1 OR course
 export const comments = `
 SELECT m.id, m.parent_id, m.body, m.created_at, u.name AS author,
   COALESCE(SUM(v.value),0)::int AS score,
-  COALESCE(MAX(v.value) FILTER (WHERE v.user_id=$1),0) AS mine
+  COALESCE(MAX(v.value) FILTER (WHERE v.user_id=$1),0) AS mine,
+  COALESCE(m.user_id=$1, false) AS own,
+  COALESCE(m.user_id=$1 OR c.owner_id=$1, false) AS removable
 FROM comments m
 JOIN users u ON u.id=m.user_id
+JOIN notes n ON n.id=m.note_id
+JOIN courses c ON c.id=n.course_id
 LEFT JOIN comment_votes v ON v.comment_id=m.id
 WHERE m.note_id=$2
-GROUP BY m.id, u.name
+GROUP BY m.id, u.name, c.id
 ORDER BY m.id`
 export const setCommentVote = 'INSERT INTO comment_votes VALUES ($1,$2,$3) ON CONFLICT (user_id,comment_id) DO UPDATE SET value=$3'
 export const dropCommentVote = 'DELETE FROM comment_votes WHERE user_id=$1 AND comment_id=$2'
@@ -65,3 +70,6 @@ RETURNING id`
 export const addNote = 'INSERT INTO notes (user_id,course_id,topic,type,title,body) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id'
 export const setVote = 'INSERT INTO votes VALUES ($1,$2,$3) ON CONFLICT (user_id,note_id) DO UPDATE SET value=$3'
 export const dropVote = 'DELETE FROM votes WHERE user_id=$1 AND note_id=$2'
+export const editNote = 'UPDATE notes SET topic=$3, type=$4, title=$5, body=$6 WHERE id=$2 AND user_id=$1'
+export const editComment = 'UPDATE comments SET body=$3 WHERE id=$2 AND user_id=$1'
+export const dropComment = 'DELETE FROM comments WHERE id=$2 AND (user_id=$1 OR note_id IN (SELECT n.id FROM notes n JOIN courses c ON c.id=n.course_id WHERE c.owner_id=$1))'

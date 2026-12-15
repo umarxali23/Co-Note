@@ -72,3 +72,11 @@ CREATE TABLE IF NOT EXISTS comment_votes (
   value INT NOT NULL CHECK (value IN (-1,1)),
   PRIMARY KEY (user_id, comment_id)
 );
+ALTER TABLE spaces ADD COLUMN IF NOT EXISTS code TEXT UNIQUE NOT NULL DEFAULT upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
+CREATE TABLE IF NOT EXISTS space_members (
+  space_id INT REFERENCES spaces ON DELETE CASCADE,
+  user_id INT REFERENCES users ON DELETE CASCADE,
+  PRIMARY KEY (space_id, user_id)
+);
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS user_id INT REFERENCES users ON DELETE SET NULL;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS file_name TEXT, ADD COLUMN IF NOT EXISTS file_mime TEXT, ADD COLUMN IF NOT EXISTS file_size INT, ADD COLUMN IF NOT EXISTS file_data BYTEA;

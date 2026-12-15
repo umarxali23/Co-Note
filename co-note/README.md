@@ -18,7 +18,7 @@ The tables and four starter courses are created automatically when the server st
 
 After the server has started once, run `database/seed.sql` against the `conote` database. In pgAdmin, open the Query Tool on `conote`, load the file and run it. From a terminal: `psql -U postgres -d conote -f database/seed.sql`.
 
-It adds five demo accounts (`aisha`, `bilal`, `sara`, `hamza` and `mariam`, each `@conote.test`, all with password `demo1234`), about 7 notes in every course, comments, replies, votes, course owners and a My Space. It can be run more than once.
+It adds five demo accounts (the demo space "Web Engineering" owned by aisha can be joined with the code `CONOTE01`) (`aisha`, `bilal`, `sara`, `hamza` and `mariam`, each `@conote.test`, all with password `demo1234`), about 7 notes in every course, comments, replies, votes, course owners and a My Space. It can be run more than once.
 
 ## Project structure
 

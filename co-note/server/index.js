@@ -16,7 +16,7 @@ db.on('error', (e) => console.error(e.message))
 await db.query(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
 
 const app = express()
-app.use(express.json({ limit: '2mb' }))
+app.use(express.json({ limit: '5mb' }))
 app.use(express.static('public'))
 
 const session = (res, { id, name }) => res.json({ name, token: jwt.sign({ id }, JWT_SECRET, { expiresIn: '7d' }) })
@@ -79,6 +79,25 @@ app.post('/api/courses/:id/membership', async (req, res) => {
 app.delete('/api/notes/:id', async (req, res) => {
   const { rowCount } = await db.query(q.dropNote, [req.user.id, Number(req.params.id) || 0])
   rowCount ? res.json({}) : fail(res, 403, 'You cannot delete this note')
+})
+
+app.put('/api/notes/:id', async (req, res) => {
+  const { topic, type, title, body } = req.body ?? {}
+  if (!text(topic, type, title, body)) return fail(res, 400, 'Fill in every field')
+  const { rowCount } = await db.query(q.editNote, [req.user.id, Number(req.params.id) || 0, topic, type, title, body])
+  rowCount ? res.json({}) : fail(res, 403, 'You can only edit your own notes')
+})
+
+app.put('/api/comments/:id', async (req, res) => {
+  const { body } = req.body ?? {}
+  if (!text(body)) return fail(res, 400, 'Write a comment first')
+  const { rowCount } = await db.query(q.editComment, [req.user.id, Number(req.params.id) || 0, body.trim()])
+  rowCount ? res.json({}) : fail(res, 403, 'You can only edit your own comments')
+})
+
+app.delete('/api/comments/:id', async (req, res) => {
+  const { rowCount } = await db.query(q.dropComment, [req.user.id, Number(req.params.id) || 0])
+  rowCount ? res.json({}) : fail(res, 403, 'You cannot delete this comment')
 })
 
 app.get('/api/notes/:id/comments', async (req, res) =>

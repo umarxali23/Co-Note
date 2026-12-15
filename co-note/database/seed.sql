@@ -261,3 +261,17 @@ FROM users u CROSS JOIN notes n
 WHERE u.email LIKE '%@conote.test' AND u.id <> n.user_id
   AND abs(hashtext(n.title || u.email)) % 5 <> 0
 ON CONFLICT DO NOTHING;
+
+UPDATE spaces SET code = 'CONOTE01'
+WHERE name = 'Web Engineering' AND code <> 'CONOTE01' AND user_id = (SELECT id FROM users WHERE email = 'aisha@conote.test');
+
+INSERT INTO space_members (space_id, user_id)
+SELECT s.id, u.id FROM spaces s JOIN users a ON a.id = s.user_id AND a.email = 'aisha@conote.test', users u
+WHERE s.name = 'Web Engineering' AND u.email = 'bilal@conote.test'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO entries (thread_id, body, user_id, created_at)
+SELECT t.id, 'Added our REST notes from the lecture. Add yours below.', u.id, now() - interval '1 hour'
+FROM threads t JOIN spaces s ON s.id = t.space_id JOIN users a ON a.id = s.user_id AND a.email = 'aisha@conote.test', users u
+WHERE s.name = 'Web Engineering' AND t.name = 'General' AND u.email = 'bilal@conote.test'
+AND NOT EXISTS (SELECT 1 FROM entries e WHERE e.body LIKE 'Added our REST notes%');

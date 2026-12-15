@@ -19,6 +19,16 @@ export const readImage = (file) => new Promise((done) => {
   reader.readAsDataURL(file)
 })
 
+export async function download(path, name) {
+  const res = await fetch('/api' + path, { headers: { Authorization: 'Bearer ' + localStorage.token } })
+  if (!res.ok) throw new Error((await res.json()).error)
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(await res.blob())
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
 export const fields = (e) => {
   e.preventDefault()
   return Object.fromEntries(new FormData(e.target))

@@ -35,9 +35,10 @@ export default function Home({ name, onLogout }) {
     toggleJoin: (c) => act(api(`/courses/${c.id}/membership`, { join: !c.joined })),
     vote: (note, value) => act(api(`/notes/${note.id}/vote`, { value })),
     remove: (note) => confirm('Delete this note?') && api(`/notes/${note.id}`, undefined, 'DELETE').then(() => { if (path.startsWith('/note/')) go('/'); reload() }, fail),
-    invite: () => say('Invites are not available in this prototype yet'),
+    invite: (course) => setModal({ type: 'invite', course }),
   }
-  const [, page, value] = path.split('/')
+  const [, page, value, marker, topicValue] = path.split('/')
+  const urlTopic = page === 'c' && marker === 't' ? decodeURIComponent(topicValue || '') : ''
   const course = page === 'c' ? courses.find((c) => c.code === decodeURIComponent(value)) : undefined
   return (
     <div id="app">
@@ -49,7 +50,7 @@ export default function Home({ name, onLogout }) {
             <main className="main">
               {page === 'note' ? <NotePage app={app} note={notes.find((n) => n.id === Number(value))} />
                 : page === 'c' && !course ? <div className="card empty"><h3>Course not found</h3></div>
-                : <Feed key={path} app={app} course={course} />}
+                : <Feed key={path} app={app} course={course} urlTopic={urlTopic} />}
             </main>
           </>
         )}

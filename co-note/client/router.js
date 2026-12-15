@@ -7,6 +7,7 @@ export const go = (path) => {
 }
 
 export const coursePath = (code) => '/c/' + encodeURIComponent(code)
+export const topicPath = (code, topic) => coursePath(code) + '/t/' + encodeURIComponent(topic)
 
 export function usePath() {
   const [path, setPath] = useState(location.pathname)

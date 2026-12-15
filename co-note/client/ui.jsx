@@ -15,6 +15,8 @@ export function ago(date) {
   return `${n} ${unit}${n > 1 ? 's' : ''} ago`
 }
 
+export const size = (n) => (n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1024 / 1024).toFixed(1) + ' MB')
+
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export const score = (list) => list.slice().sort((a, b) => b.score - a.score)

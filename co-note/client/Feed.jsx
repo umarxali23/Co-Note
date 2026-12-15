@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { go, coursePath } from './router.js'
+import { go, coursePath, topicPath } from './router.js'
 import NoteCard from './NoteCard.jsx'
 import { Icon, Avatar, More, types, plural, score } from './ui.jsx'
 
-export default function Feed({ app, course }) {
+export default function Feed({ app, course, urlTopic = '' }) {
   const [type, setType] = useState('')
-  const [topic, setTopic] = useState('')
+  const [localTopic, setLocalTopic] = useState('')
+  const topic = course ? urlTopic : localTopic
+  const setTopic = (t) => course ? go(t ? topicPath(course.code, t) : coursePath(course.code)) : setLocalTopic(t)
   const [sort, setSort] = useState('top')
   if (!app.notes) return null
   const codes = course ? [course.code] : app.joined.map((c) => c.code)
@@ -32,11 +34,11 @@ export default function Feed({ app, course }) {
         {course ? (
           <section className="card whead">
             <span className="wicon">{course.title[0].toUpperCase()}</span>
-            <div className="info"><h1>{course.title}</h1><p className="muted">c/{course.code}</p><p className="muted">{course.about}</p></div>
+            <div className="info"><h1>{course.title}</h1><p className="muted">c/{course.code}{topic && ` › # ${topic}`}</p><p className="muted">{course.about}</p></div>
             <div className="join">
               <span className="muted small">{plural(course.members, 'member')}</span>
               <div className="jbtns">
-                <button className="btn btn-ghost" onClick={app.invite}><Icon name="users" />Invite</button>
+                <button className="btn btn-ghost" onClick={() => app.invite(course)}><Icon name="users" />Invite</button>
                 {!course.owner && <button className={course.joined ? 'btn joined' : 'btn btn-maroon'} onClick={() => app.toggleJoin(course)}>{course.joined && <Icon name="check" />}{course.joined ? 'Joined' : 'Join'}</button>}
               </div>
             </div>
@@ -73,7 +75,7 @@ export default function Feed({ app, course }) {
                 {course.owner && (
                   <div className="stack">
                     <button className="btn btn-maroon btn-block" onClick={() => app.open({ type: 'manage', course })}>Manage workspace</button>
-                    <button className="btn btn-violet btn-block" onClick={app.invite}><Icon name="users" />Invite members</button>
+                    <button className="btn btn-violet btn-block" onClick={() => app.invite(course)}><Icon name="users" />Invite members</button>
                     <p className="muted small">Visible to workspace owners only.</p>
                   </div>
                 )}

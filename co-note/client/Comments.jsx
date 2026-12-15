@@ -5,6 +5,7 @@ import { Avatar, Votes, ago, score } from './ui.jsx'
 export default function Comments({ app, note }) {
   const [list, setList] = useState([])
   const [replyTo, setReplyTo] = useState()
+  const [editing, setEditing] = useState()
   const [sort, setSort] = useState('top')
   const load = () => api(`/notes/${note}/comments`).then(setList, app.fail)
   useEffect(() => { load() }, [])
@@ -12,6 +13,8 @@ export default function Comments({ app, note }) {
     const data = fields(e), form = e.target
     api(`/notes/${note}/comments`, { ...data, parent }).then(() => { form.reset(); setReplyTo(); load(); app.reload() }, app.fail)
   }
+  const save = (c) => (e) => api(`/comments/${c.id}`, fields(e), 'PUT').then(() => { setEditing(); load() }, app.fail)
+  const remove = (c) => confirm('Delete this comment and its replies?') && api(`/comments/${c.id}`, undefined, 'DELETE').then(() => { load(); app.reload() }, app.fail)
   const vote = (c, value) => api(`/comments/${c.id}/vote`, { value }).then(load, app.fail)
   const tree = (parent) => {
     const found = list.filter((c) => c.parent_id === parent)
@@ -24,10 +27,17 @@ export default function Comments({ app, note }) {
         <div><Avatar small /></div>
         <div className="cmain">
           <div className="cmeta"><b>u/{c.author}</b><span>· {ago(c.created_at)}</span></div>
-          <p className="ctext">{c.body}</p>
+          {editing === c.id ? (
+            <form className="reply" onSubmit={save(c)}>
+              <textarea name="body" aria-label="Edit comment" defaultValue={c.body} required autoFocus />
+              <div className="row"><button type="button" className="btn btn-ghost" onClick={() => setEditing()}>Cancel</button><button className="btn btn-maroon">Save</button></div>
+            </form>
+          ) : <p className="ctext">{c.body}</p>}
           <div className="cacts">
             <div className="cvotes"><Votes item={c} onVote={vote} /></div>
             <button className="mlink" onClick={() => setReplyTo(replyTo === c.id ? undefined : c.id)}>Reply</button>
+            {c.own && <button className="mlink" onClick={() => setEditing(c.id)}>Edit</button>}
+            {c.removable && <button className="mlink" onClick={() => remove(c)}>Delete</button>}
           </div>
           {replyTo === c.id && (
             <form className="reply" onSubmit={send(c.id)}>

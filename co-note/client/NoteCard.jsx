@@ -1,12 +1,12 @@
-import { go, coursePath } from './router.js'
+import { go, coursePath, topicPath } from './router.js'
 import { Icon, Avatar, Votes, More, ago, plural } from './ui.jsx'
 
 export const Chips = ({ app, note }) => (
   <div className="nhead">
     <button className="chip" onClick={(e) => { e.stopPropagation(); go(coursePath(note.course)) }}>{app.courses.find((c) => c.code === note.course)?.title ?? note.course}</button>
-    <span className="chip topic">{note.topic}</span>
+    <button className="chip topic" onClick={(e) => { e.stopPropagation(); go(topicPath(note.course, note.topic)) }}>{note.topic}</button>
     <span className="chip type">{note.type}</span>
-    {note.removable && <More className="icon-btn more"><button className="danger" onClick={() => app.remove(note)}>Delete note</button></More>}
+    {note.removable && <More className="icon-btn more">{note.own && <button onClick={() => app.open({ type: 'edit', note })}>Edit note</button>}<button className="danger" onClick={() => app.remove(note)}>Delete note</button></More>}
   </div>
 )
 

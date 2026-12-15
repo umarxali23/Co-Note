@@ -27,6 +27,21 @@ function CreateNote({ app, course, onClose }) {
   )
 }
 
+function EditNote({ app, note, onClose }) {
+  const submit = (e) => api(`/notes/${note.id}`, fields(e), 'PUT').then(() => { onClose(); app.reload() }, app.fail)
+  return (
+    <Modal title="Edit note" sub={'Changes are visible to everyone in ' + note.course} onClose={onClose}>
+      <form onSubmit={submit}>
+        {field('Type', <select name="type" defaultValue={note.type}>{types.map((t) => <option key={t}>{t}</option>)}</select>)}
+        {field('Topic', <input name="topic" defaultValue={note.topic} required />)}
+        {field('Title', <input name="title" defaultValue={note.title} required />)}
+        {field('Note', <textarea name="body" rows="5" defaultValue={note.body} required />)}
+        <Actions onClose={onClose} label="Save" />
+      </form>
+    </Modal>
+  )
+}
+
 function Explore({ app, onClose }) {
   const [search, setSearch] = useState('')
   const found = app.courses.filter((c) => matches(c, search))
@@ -57,6 +72,41 @@ function CreateCourse({ app, onClose }) {
         {field('Course name', <input name="title" placeholder="e.g. Calculus II" required />)}
         {field('About', <textarea name="about" rows="3" />)}
         <Actions onClose={onClose} label="Create course" />
+      </form>
+    </Modal>
+  )
+}
+
+function Invite({ app, course, onClose }) {
+  const link = location.origin + coursePath(course.code)
+  const copy = () => Promise.resolve().then(() => navigator.clipboard.writeText(link)).then(() => { app.say('Link copied'); onClose() }, () => app.say('Copy failed, select the link and copy it'))
+  return (
+    <Modal title="Invite to this course" sub={course.title + ' · anyone with an account can open this link and join'} onClose={onClose}>
+      {field('Course link', <input readOnly value={link} autoFocus onFocus={(e) => e.target.select()} />)}
+      <div className="mact"><button type="button" className="btn btn-ghost" onClick={onClose}>Close</button><button type="button" className="btn btn-maroon" onClick={copy}>Copy link</button></div>
+    </Modal>
+  )
+}
+
+function InviteSpace({ app, space, onClose }) {
+  const link = location.origin + '/space?join=' + space.code
+  const copy = (value, what) => Promise.resolve().then(() => navigator.clipboard.writeText(value)).then(() => { app.say(what + ' copied'); onClose() }, () => app.say('Copy failed, select the text and copy it'))
+  return (
+    <Modal title="Invite to this space" sub={space.name + ' · people who join can read and add notes here'} onClose={onClose}>
+      {field('Join code', <input readOnly value={space.code} autoFocus onFocus={(e) => e.target.select()} />)}
+      {field('Join link', <input readOnly value={link} onFocus={(e) => e.target.select()} />)}
+      <div className="mact"><button type="button" className="btn btn-ghost" onClick={() => copy(space.code, 'Code')}>Copy code</button><button type="button" className="btn btn-maroon" onClick={() => copy(link, 'Link')}>Copy link</button></div>
+    </Modal>
+  )
+}
+
+function JoinSpace({ app, code = '', onJoined, onClose }) {
+  const submit = (e) => api('/spaces/join', fields(e)).then((s) => { onClose(); onJoined(s.id) }, app.fail)
+  return (
+    <Modal title="Join a Space" sub="Enter the code you were given by the space owner." onClose={onClose}>
+      <form onSubmit={submit}>
+        {field('Join code', <input name="code" defaultValue={code} placeholder="e.g. 3F9A1C2B" required autoFocus />)}
+        <Actions onClose={onClose} label="Join" />
       </form>
     </Modal>
   )
@@ -130,7 +180,7 @@ function Name({ title, label, value, onSave, onClose }) {
   )
 }
 
-const views = { note: CreateNote, explore: Explore, course: CreateCourse, manage: Manage, save: SaveTo, name: Name }
+const views = { note: CreateNote, explore: Explore, course: CreateCourse, manage: Manage, invite: Invite, invitespace: InviteSpace, joinspace: JoinSpace, edit: EditNote, save: SaveTo, name: Name }
 
 export default function Modals({ app, modal, onClose }) {
   if (!modal) return null
